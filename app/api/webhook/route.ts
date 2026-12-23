@@ -5,6 +5,10 @@ import {
   verifyWebhookSignature,
 } from "@/lib/meta/webhook";
 import { processInstagramWebhook } from "@/lib/queue/process-webhook";
+import { drainAfterResponse } from "@/lib/queue/drain-after-response";
+
+// Room for the serverless drain that runs after the response (SERVERLESS_WORKER).
+export const maxDuration = 60;
 
 
 export async function GET(request: NextRequest) {
@@ -63,6 +67,7 @@ export async function POST(request: NextRequest) {
 
   try {
     await processInstagramWebhook({ payload: payload as Parameters<typeof parseCommentEvents>[0], provider: 'META' });
+    drainAfterResponse();
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ success: false, error: 'Webhook processing failed' }, { status: 500 });

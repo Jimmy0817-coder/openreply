@@ -130,6 +130,13 @@ Optional, for tuning the polling reconciler (defaults are fine to start):
 | `COMMENT_POLL_MAX_PER_SWEEP` | `30` | Max new comments each campaign acts on per sweep. Keep it conservative; higher gets closer to Instagram's rate limits. |
 | `COMMENT_POLL_LOOKBACK_HOURS` | `72` | How far back a sweep considers comments. |
 
+Optional, without an always-on worker (see [serverless-worker.md](serverless-worker.md)):
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SERVERLESS_WORKER` | unset | `true` runs the DM queue inside the web app after each webhook and from `/api/cron/drain`, for hosts with no always-on process. Delayed jobs go out at the next drain, not on time. |
+| `WORKER_HEARTBEAT_TTL_SECONDS` | `120` | How long a worker heartbeat counts as healthy. With `SERVERLESS_WORKER`, set it longer than the gap between drains. |
+
 Optional, for busy posts:
 
 | Variable | Default | What it does |

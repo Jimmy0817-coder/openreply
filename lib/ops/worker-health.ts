@@ -2,7 +2,22 @@ import { getRedisConnection } from "@/lib/queue/client";
 
 const WORKER_HEALTH_KEY = "health:worker:dm";
 const WORKER_ALERTS_KEY = "alerts:worker:dm";
-const WORKER_HEARTBEAT_TTL_SECONDS = 120;
+const DEFAULT_WORKER_HEARTBEAT_TTL_SECONDS = 120;
+
+/**
+ * How long a heartbeat counts as healthy. A long-running worker beats every
+ * 30 seconds, so two minutes is enough. The serverless drain only runs when a
+ * webhook or a schedule calls it, so it sets a longer window with
+ * WORKER_HEARTBEAT_TTL_SECONDS.
+ */
+export function workerHeartbeatTtlSeconds(
+  env: NodeJS.ProcessEnv = process.env
+): number {
+  const value = Number(env.WORKER_HEARTBEAT_TTL_SECONDS);
+  return Number.isFinite(value) && value > 0
+    ? Math.floor(value)
+    : DEFAULT_WORKER_HEARTBEAT_TTL_SECONDS;
+}
 
 export interface WorkerHeartbeat {
   status: "running";
@@ -51,7 +66,7 @@ export async function recordWorkerHeartbeat(
     WORKER_HEALTH_KEY,
     JSON.stringify(payload),
     "EX",
-    WORKER_HEARTBEAT_TTL_SECONDS
+    workerHeartbeatTtlSeconds()
   );
 }
 
@@ -66,7 +81,7 @@ export async function getWorkerHealth(): Promise<WorkerHealth> {
 
   const ageMs = Date.now() - new Date(heartbeat.checkedAt).getTime();
   return {
-    healthy: ageMs <= WORKER_HEARTBEAT_TTL_SECONDS * 1000,
+    healthy: ageMs <= workerHeartbeatTtlSeconds() * 1000,
     heartbeat,
     ageMs,
   };
