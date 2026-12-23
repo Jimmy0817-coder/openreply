@@ -47,7 +47,7 @@ export interface DrainResult {
 }
 
 export function serverlessWorkerEnabled(
-  env: NodeJS.ProcessEnv = process.env
+  env: Record<string, string | undefined> = process.env
 ): boolean {
   return env.SERVERLESS_WORKER === "true";
 }

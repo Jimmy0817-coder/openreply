@@ -11,7 +11,7 @@ const DEFAULT_WORKER_HEARTBEAT_TTL_SECONDS = 120;
  * WORKER_HEARTBEAT_TTL_SECONDS.
  */
 export function workerHeartbeatTtlSeconds(
-  env: NodeJS.ProcessEnv = process.env
+  env: Record<string, string | undefined> = process.env
 ): number {
   const value = Number(env.WORKER_HEARTBEAT_TTL_SECONDS);
   return Number.isFinite(value) && value > 0

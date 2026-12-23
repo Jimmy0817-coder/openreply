@@ -130,29 +130,29 @@ describe("drainDmQueue", () => {
 
 describe("serverlessWorkerEnabled", () => {
   it("is on only for SERVERLESS_WORKER=true", () => {
-    expect(serverlessWorkerEnabled({ SERVERLESS_WORKER: "true" } as NodeJS.ProcessEnv)).toBe(true);
-    expect(serverlessWorkerEnabled({ SERVERLESS_WORKER: "1" } as NodeJS.ProcessEnv)).toBe(false);
-    expect(serverlessWorkerEnabled({} as NodeJS.ProcessEnv)).toBe(false);
+    expect(serverlessWorkerEnabled({ SERVERLESS_WORKER: "true" })).toBe(true);
+    expect(serverlessWorkerEnabled({ SERVERLESS_WORKER: "1" })).toBe(false);
+    expect(serverlessWorkerEnabled({})).toBe(false);
   });
 });
 
 describe("workerHeartbeatTtlSeconds", () => {
   it("defaults to two minutes", () => {
-    expect(workerHeartbeatTtlSeconds({} as NodeJS.ProcessEnv)).toBe(120);
+    expect(workerHeartbeatTtlSeconds({})).toBe(120);
   });
 
   it("takes a longer window for the serverless drain", () => {
     expect(
-      workerHeartbeatTtlSeconds({ WORKER_HEARTBEAT_TTL_SECONDS: "90000" } as NodeJS.ProcessEnv)
+      workerHeartbeatTtlSeconds({ WORKER_HEARTBEAT_TTL_SECONDS: "90000" })
     ).toBe(90_000);
   });
 
   it("ignores values that are not positive numbers", () => {
     expect(
-      workerHeartbeatTtlSeconds({ WORKER_HEARTBEAT_TTL_SECONDS: "abc" } as NodeJS.ProcessEnv)
+      workerHeartbeatTtlSeconds({ WORKER_HEARTBEAT_TTL_SECONDS: "abc" })
     ).toBe(120);
     expect(
-      workerHeartbeatTtlSeconds({ WORKER_HEARTBEAT_TTL_SECONDS: "0" } as NodeJS.ProcessEnv)
+      workerHeartbeatTtlSeconds({ WORKER_HEARTBEAT_TTL_SECONDS: "0" })
     ).toBe(120);
   });
 });
